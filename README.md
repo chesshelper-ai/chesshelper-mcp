@@ -220,7 +220,8 @@ Moves are rated by the winning chances they lose (Lichess win% formula): from 5 
 points an inaccuracy, from 10 a mistake, from 15 a blunder. The structured output also has the
 position, evaluation before and after and best move for each key moment, and the evaluation
 after every move. Accuracy is the plain average of the move accuracies, so it differs from the
-number Lichess or Chess.com shows. The server sends progress notifications while it works, and
+number Lichess or Chess.com shows. Faster computers search deeper in the same time, so
+numbers and close calls between two labels can differ a little. The server sends progress notifications while it works, and
 it stops when the client cancels.
 
 ### `play_moves`

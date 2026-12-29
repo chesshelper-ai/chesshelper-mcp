@@ -70,11 +70,12 @@ describe('reviewing a game', () => {
     expect(r.opening).toMatchObject({ eco: 'C41', name: expect.stringContaining('Philidor') })
     expect(r.white.moves).toBe(17)
     expect(r.black.moves).toBe(16)
-    expect(r.white.accuracy!).toBeGreaterThan(r.black.accuracy!)
+    // Which of two neighbouring labels a close call gets depends on how fast the computer is, so
+    // this checks what holds at any speed: who played better, and the moves that lost the game.
+    expect(r.white.accuracy!).toBeGreaterThan(r.black.accuracy! + 5)
     expect(r.white.blunders).toBe(0)
-    expect(r.black.mistakes + r.black.blunders).toBeGreaterThanOrEqual(2)
-    // Black's 9...b5 loses by force
-    expect(r.key_moments.map((k) => k.move)).toContain('9... b5')
+    expect(r.black.inaccuracies + r.black.mistakes + r.black.blunders).toBeGreaterThanOrEqual(3)
+    expect(r.key_moments.map((k) => k.move)).toEqual(expect.arrayContaining(['6... Nf6', '9... b5']))
     expect(r.key_moments.map((k) => k.ply)).toEqual([...r.key_moments.map((k) => k.ply)].sort((a, b) => a - b))
     expect(r.seconds).toBeLessThan(17)
   })
