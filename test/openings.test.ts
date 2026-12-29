@@ -1,9 +1,18 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GUIDE_SLUGS, guideSlugFor } from '../src/openings/guides.js'
-import { lookupFen, lookupMoves, openingCount, tokenizeMoves } from '../src/openings/openings.js'
+import { lookupFen, lookupMoves, openingCount, parseOpenings, tokenizeMoves } from '../src/openings/openings.js'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
+describe('the openings file', () => {
+  it('reads the same with Windows line endings, which Git can add on checkout', () => {
+    const text = readFileSync(new URL('../data/openings.tsv', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+    const unix = parseOpenings(text)
+    expect(unix.size).toBeGreaterThan(3000)
+    expect(parseOpenings(text.replace(/\n/g, '\r\n'))).toEqual(unix)
+  })
+})
 
 describe('opening_lookup by FEN', () => {
   it('loads the whole dataset', () => {

@@ -1,0 +1,5 @@
+# The same files on every system: Windows checkouts would otherwise get other line endings
+* text=auto eol=lf
+# Unmodified release files, checked by their sha256
+engine/** -text
+*.wasm binary

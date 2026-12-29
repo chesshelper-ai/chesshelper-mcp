@@ -27,16 +27,19 @@ export interface OpeningMatch extends OpeningEntry {
 
 let byEpd: Map<string, OpeningEntry> | null = null
 
-function table(): Map<string, OpeningEntry> {
-  if (byEpd) return byEpd
+/** Reads the dataset's text (tab-separated, first line is the header) by position. */
+export function parseOpenings(text: string): Map<string, OpeningEntry> {
   const map = new Map<string, OpeningEntry>()
-  const [, ...lines] = readFileSync(DATA_URL, 'utf8').trim().split('\n')
+  const [, ...lines] = text.trim().split(/\r?\n/)
   for (const line of lines) {
     const [eco, name, pgn, epd] = line.split('\t')
     map.set(epd, { eco, name, pgn })
   }
-  byEpd = map
   return map
+}
+
+function table(): Map<string, OpeningEntry> {
+  return (byEpd ??= parseOpenings(readFileSync(DATA_URL, 'utf8')))
 }
 
 /** Number of positions in the dataset. */

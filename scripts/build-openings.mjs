@@ -17,7 +17,7 @@ const files = ['a', 'b', 'c', 'd', 'e'].map((f) => new URL(`vendor/chess-opening
 
 const rows = []
 for (const file of files) {
-  const [header, ...lines] = readFileSync(file, 'utf8').trim().split('\n')
+  const [header, ...lines] = readFileSync(file, 'utf8').trim().split(/\r?\n/)
   if (header !== 'eco\tname\tpgn') throw new Error(`Unexpected header in ${file.pathname}: ${header}`)
   for (const line of lines) {
     const [eco, name, pgn] = line.split('\t')
