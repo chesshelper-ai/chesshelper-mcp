@@ -12,6 +12,13 @@ that supports stdio servers. Requires Node.js 20 or newer.
 > **Fair play:** this is for analysis and study. Using engine help in games against other
 > people breaks Chess.com and Lichess rules.
 
+## Try it on Glama
+
+[![chesshelper-ai/chesshelper-mcp MCP server](https://glama.ai/mcp/servers/chesshelper-ai/chesshelper-mcp/badges/score.svg)](https://glama.ai/mcp/servers/chesshelper-ai/chesshelper-mcp)
+
+On the [Glama listing](https://glama.ai/mcp/servers/chesshelper-ai/chesshelper-mcp) you can browse the
+tools, see the quality score and try the server in the MCP Inspector before installing it.
+
 ## Tools
 
 | Tool | What it does |
