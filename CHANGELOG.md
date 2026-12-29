@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 (unreleased)
+
+New:
+
+- `review_game`: goes through a finished game (PGN or moves) and finds the inaccuracies, mistakes
+  and blunders, each with the evaluation before and after and the better line; accuracy per
+  player, opening, evaluation after every move. Reports progress and can be cancelled.
+- `play_moves`: plays moves from the start or from a FEN and returns the resulting position.
+- Prompts: `review_my_game`, `explain_position`, `learn_opening`.
+- Resources: `chess://openings` (families) and `chess://openings/{eco}` (all lines of an ECO code).
+- `lookup_opening` accepts a whole PGN.
+
+Changed:
+
+- Three tools were renamed so that every name starts with a verb: `legal_moves` is now
+  `list_legal_moves`, `opening_lookup` is `lookup_opening` and `board_svg` is `draw_board`.
+
 ## 0.1.0 (2026-12-29)
 
 First release.

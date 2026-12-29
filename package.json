@@ -1,7 +1,7 @@
 {
   "name": "chesshelper-mcp",
-  "version": "0.1.0",
-  "description": "MCP server for chess: Stockfish 19 analysis that runs locally, FEN validation, legal moves, opening names and SVG board diagrams.",
+  "version": "0.2.0",
+  "description": "MCP server for chess: Stockfish 19 analysis and game review that run locally, legal moves, FEN validation, opening names and SVG board diagrams.",
   "mcpName": "io.github.chesshelper-ai/chesshelper-mcp",
   "type": "module",
   "bin": {
@@ -36,6 +36,8 @@
     "chess",
     "stockfish",
     "chess-engine",
+    "chess-analysis",
+    "game-review",
     "fen",
     "pgn",
     "openings",

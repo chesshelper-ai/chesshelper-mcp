@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { GUIDE_SLUGS, guideSlugFor } from '../src/openings/guides.js'
-import { lookupFen, lookupMoves, openingCount, parseOpenings, tokenizeMoves } from '../src/openings/openings.js'
+import { lookupFen, lookupMoves, openingCount, parseOpenings } from '../src/openings/openings.js'
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
 
@@ -14,7 +14,7 @@ describe('the openings file', () => {
   })
 })
 
-describe('opening_lookup by FEN', () => {
+describe('lookup_opening by FEN', () => {
   it('loads the whole dataset', () => {
     expect(openingCount()).toBeGreaterThan(3000)
   })
@@ -45,7 +45,7 @@ describe('opening_lookup by FEN', () => {
   })
 })
 
-describe('opening_lookup by moves', () => {
+describe('lookup_opening by moves', () => {
   it('names the Sicilian from SAN with move numbers', () => {
     const r = lookupMoves('1. e4 c5')
     expect(r).toMatchObject({
@@ -82,9 +82,9 @@ describe('opening_lookup by moves', () => {
     expect(!r.ok && r.message).toMatch(/Move 3 \("Ke3"/)
   })
 
-  it('tokenizes PGN-style move text', () => {
-    expect(tokenizeMoves('1.e4 {best by test} c5 2. Nf3 $1 d6 (2... Nc6) 1-0')).toEqual(['e4', 'c5', 'Nf3', 'd6'])
-    expect(tokenizeMoves('12... Nc6')).toEqual(['Nc6'])
+  it('reads a whole PGN', () => {
+    const r = lookupMoves('[White "Ann"]\n\n1.e4 {best by test} c5 2. Nf3 $1 d6 (2... Nc6 (2... e6)) 1-0')
+    expect(r).toMatchObject({ ok: true, total_plies: 4, opening: { name: expect.stringContaining('Sicilian Defense') } })
   })
 })
 

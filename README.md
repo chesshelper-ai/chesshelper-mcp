@@ -1,7 +1,11 @@
 # chesshelper-mcp
 
-An [MCP](https://modelcontextprotocol.io) server that gives AI assistants a chess toolbox:
-**Stockfish 19 analysis**, FEN validation, legal moves, opening names and SVG board diagrams.
+The chess MCP server by [ChessHelper](https://chesshelper.ai), makers of the free
+[chess move calculator](https://chesshelper.ai/tools/chess-move-calculator).
+
+It gives AI assistants a chess toolbox over [MCP](https://modelcontextprotocol.io): **Stockfish 19
+analysis**, **game review**, playing out moves, legal moves, FEN validation, opening names and SVG
+board diagrams.
 
 Everything runs on your machine. The engine is a bundled WebAssembly build of Stockfish 19,
 so there is nothing else to install, no API key and no network access.
@@ -24,13 +28,19 @@ tools, see the quality score and try the server in the MCP Inspector before inst
 | Tool | What it does |
 | --- | --- |
 | `analyze_position` | Best move (UCI + SAN), evaluation from White's point of view (centipawns or mate), top lines in SAN, depth reached. Stockfish 19, local. |
+| `review_game` | Goes through a finished game (PGN or moves): inaccuracies, mistakes and blunders with the better line, accuracy per player, opening. |
+| `play_moves` | Plays moves from the start or from a FEN and returns the resulting position. |
 | `validate_fen` | Checks a FEN and returns a stable error code and message, or the normalized FEN. |
-| `legal_moves` | Every legal move in SAN and UCI, plus check, checkmate, stalemate and draw flags. |
-| `opening_lookup` | ECO code and opening name for a FEN or a move sequence (lichess `chess-openings` dataset), with a link to a guide when one exists. |
-| `board_svg` | SVG diagram of a position, optionally flipped and with move arrows. |
+| `list_legal_moves` | Every legal move in SAN and UCI, plus check, checkmate, stalemate and draw flags. |
+| `lookup_opening` | ECO code and opening name for a FEN or a move sequence (lichess `chess-openings` dataset), with a link to a guide when one exists. |
+| `draw_board` | SVG diagram of a position, optionally flipped and with move arrows. |
 
 Every tool is read-only and returns both a short text answer and structured JSON
 (`structuredContent`, described by each tool's `outputSchema`).
+
+There are also three ready-made prompts (`review_my_game`, `explain_position`, `learn_opening`),
+which many clients show as commands, and the opening names as resources: `chess://openings`
+lists the families, `chess://openings/B90` all named lines of one ECO code.
 
 ## Install
 
@@ -112,7 +122,7 @@ or add to `.vscode/mcp.json`:
 ### Other clients
 
 Any MCP client that supports stdio: command `npx`, arguments `-y chesshelper-mcp`.
-To pin a version, use `chesshelper-mcp@0.1.0`.
+To pin a version, use `chesshelper-mcp@0.2.0`.
 
 **Windows:** if your client cannot find `npx`, use `"command": "cmd"` with
 `"args": ["/c", "npx", "-y", "chesshelper-mcp"]`.
@@ -121,6 +131,7 @@ To pin a version, use `chesshelper-mcp@0.1.0`.
 
 - "What's the best move here? `r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5Q2/PPPP1PPP/RNB1K1NR w KQkq - 2 3`"
 - "Show me the top 3 lines for Black in this position, and draw the board with the best move as an arrow."
+- "Go through this game and show me where I lost the advantage." (paste the PGN)
 - "Which opening is 1. d4 Nf6 2. c4 e6 3. Nc3 Bb4?"
 - "Is this FEN valid? If not, what's wrong with it?"
 - "List all legal moves for White and tell me which ones give check."
@@ -176,6 +187,62 @@ On a typical laptop the default depth 18 takes well under a second in most posit
 depth 30 can take 10–60 seconds. A search is always stopped after `STOCKFISH_MAX_TIME_MS`
 (default 30 s) and returns what it found, with `stopped_by_time_limit: true`.
 
+### `review_game`
+
+| Argument | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `pgn` | string | (required) | A PGN (Lichess and Chess.com exports work) or the moves in SAN or UCI. The main line of the first game is reviewed, up to 600 half-moves. |
+| `fen` | string | | Starting position, if the game did not begin normally and has no FEN header. |
+| `player` | `white` \| `black` | both | Return only this side's key moments. |
+| `max_key_moments` | integer 1–20 | 6 | The costliest ones are kept. |
+| `depth` | integer 8–24 | 16 | Search depth per position. |
+| `max_seconds` | integer 5–120 | 30 | Time limit for the whole review. Many clients give up after 60 seconds. |
+
+```json
+{ "pgn": "1. e4 e5 2. Nf3 d6 3. d4 Bg4 4. dxe5 Bxf3 5. Qxf3 dxe5 6. Bc4 Nf6 7. Qb3 Qe7 8. Nc3 c6 9. Bg5 b5 ...", "max_key_moments": 2 }
+```
+
+```text
+Paul Morphy vs Duke Karl / Count Isouard, 1-0 (checkmate)
+Opening: C41 Philidor Defense
+White: accuracy 98.5%, 1 inaccuracy, 0 mistakes, 0 blunders in 17 moves
+Black: accuracy 87.7%, 2 inaccuracies, 3 mistakes, 0 blunders in 16 moves
+
+Key moments (evaluations in pawns, White's point of view):
+- 6... Nf6: mistake, +1.27 to +2.66. Better: 6... Qf6 7. Qb3 Nd7 8. Qxb7 Rb8 9. Qa6 Qxa6 10. Bxa6
+- 9... b5: mistake, +2.42 to +4.57. Better: 9... Qc7 10. a4 Bc5 11. Bxf6 gxf6 12. Ne2 h5 13. Ng3
+Costliest: 9... b5
+
+Stockfish 19 Lite WASM (bundled, runs locally), at least depth 16 per position, 3.7 s
+```
+
+Moves are rated by the winning chances they lose (Lichess win% formula): from 5 percentage
+points an inaccuracy, from 10 a mistake, from 15 a blunder. The structured output also has the
+position, evaluation before and after and best move for each key moment, and the evaluation
+after every move. Accuracy is the plain average of the move accuracies, so it differs from the
+number Lichess or Chess.com shows. The server sends progress notifications while it works, and
+it stops when the client cancels.
+
+### `play_moves`
+
+| Argument | Type | Default | Notes |
+| --- | --- | --- | --- |
+| `moves` | string | (required) | SAN, UCI or a PGN. |
+| `fen` | string | start position | Position to start from. |
+| `include_positions` | boolean | false | Also return the FEN after every move. |
+
+```json
+{ "moves": "1. e4 e5 2. Nf3" }
+```
+
+```text
+Position after 1. e4 e5 2. Nf3:
+rnbqkbnr/pppp1ppp/8/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2
+Black to move.
+```
+
+An illegal move is reported with the moves that were legal there.
+
 ### `validate_fen`
 
 ```json
@@ -194,7 +261,7 @@ Codes: `ok`, `fen_fields`, `fen_placement`, `fen_active_color`, `fen_castling`,
 Stockfish 19 refuses a position. A valid FEN also returns `normalized_fen`,
 `side_to_move`, `in_check` and `legal_move_count`.
 
-### `legal_moves`
+### `list_legal_moves`
 
 ```json
 { "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" }
@@ -204,9 +271,9 @@ Returns `count`, parallel `san` and `uci` lists (`["a3", "a4", ...]`, `["a2a3", 
 and `in_check`, `checkmate`, `stalemate`, `insufficient_material`, `fifty_move_rule`,
 `game_over`.
 
-### `opening_lookup`
+### `lookup_opening`
 
-Give either `fen` or `moves` (SAN or UCI, move numbers optional).
+Give either `fen` or `moves` (SAN, UCI or a PGN).
 
 ```json
 { "moves": "1. e4 c5 2. Nf3 d6 3. d4 cxd4 4. Nxd4 Nf6 5. Nc3 a6" }
@@ -223,7 +290,7 @@ deepest named position along the way is returned, with `matched_plies` and `tota
 `guide_url` links to the free [chesshelper.ai opening guides](https://chesshelper.ai/openings)
 for the 24 openings they cover.
 
-### `board_svg`
+### `draw_board`
 
 | Argument | Type | Default | Notes |
 | --- | --- | --- | --- |
@@ -283,8 +350,8 @@ stay on your machine. (Only `npx` itself contacts the npm registry, to download 
 - Move generation and SAN use [chess.js](https://github.com/jhlywa/chess.js).
 - Opening names come from [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings),
   pre-indexed by position.
-- FEN validation and board rendering are the same code that powers the free
-  [chess move calculator](https://chesshelper.ai/tools/chess-move-calculator) on chesshelper.ai.
+- FEN validation, move ratings and board rendering follow the same rules as the free tools on
+  [chesshelper.ai](https://chesshelper.ai/tools).
 
 ## Development
 

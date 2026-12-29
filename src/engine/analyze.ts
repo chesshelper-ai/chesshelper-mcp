@@ -105,7 +105,7 @@ export function shutdownEngine(): void {
   sharedEngine?.kill()
 }
 
-function engineLabel(engine: UciEngine): string {
+export function engineLabel(engine: UciEngine): string {
   const name = engine.name ?? 'Stockfish'
   return engine.spec.kind === 'wasm' ? `${name} (bundled, runs locally)` : `${name} (STOCKFISH_PATH, runs locally)`
 }

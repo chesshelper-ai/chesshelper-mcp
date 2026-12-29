@@ -1,6 +1,6 @@
 {
   "projectTitle": "chesshelper-mcp",
-  "description": "MCP server for chess: local Stockfish 19 analysis, FEN validation, legal moves, opening names and SVG board diagrams.",
+  "description": "MCP server for chess: local Stockfish 19 analysis, game review, legal moves, FEN validation, opening names and SVG board diagrams.",
   "folders": [],
   "excludeFolders": ["dist", "node_modules", "engine", "vendor", "data", "test"]
 }

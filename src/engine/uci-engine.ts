@@ -65,6 +65,10 @@ export interface SearchLimits {
   multipv: number
   /** Wall-clock cap: the search is stopped after this long and returns what it has. */
   hardLimitMs: number
+  /** UCI moves played from the FEN before searching, so that repetitions count. */
+  moves?: string[]
+  /** Keep what earlier searches learned (consecutive positions of one game). */
+  keepHash?: boolean
 }
 
 export interface SearchResult {
@@ -207,7 +211,7 @@ export class UciEngine {
     return this.starting
   }
 
-  /** Searches `fen`, which must already be validated and normalized. */
+  /** Searches `fen`, which must already be validated and normalized (and `limits.moves` legal). */
   analyze(fen: string, limits: SearchLimits): Promise<SearchResult> {
     return this.serialize(() => this.search(fen, limits))
   }
@@ -231,7 +235,7 @@ export class UciEngine {
     try {
       this.send(`setoption name MultiPV value ${limits.multipv}`)
       // A fresh hash for every position keeps results independent of earlier calls.
-      this.send('ucinewgame')
+      if (!limits.keepHash) this.send('ucinewgame')
       await this.isReady()
 
       this.listeners.add(collect)
@@ -249,7 +253,7 @@ export class UciEngine {
         }
       }, limits.hardLimitMs)
 
-      this.send(`position fen ${fen}`)
+      this.send(`position fen ${fen}${limits.moves?.length ? ` moves ${limits.moves.join(' ')}` : ''}`)
       this.send(parts.join(' '))
       line = await bestmove
     } catch (err) {

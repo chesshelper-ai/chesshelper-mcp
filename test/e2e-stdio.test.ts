@@ -28,7 +28,7 @@ afterAll(async () => {
 describe('stdio server (dist/index.js)', () => {
   it('lists the tools', async () => {
     const { tools } = await client.listTools()
-    expect(tools).toHaveLength(5)
+    expect(tools).toHaveLength(7)
   })
 
   it('analyzes with the bundled engine', async () => {
@@ -43,10 +43,15 @@ describe('stdio server (dist/index.js)', () => {
   })
 
   it('runs the other tools over stdio', async () => {
-    const opening = (await client.callTool({ name: 'opening_lookup', arguments: { moves: 'e4 c6' } })) as any
+    const opening = (await client.callTool({ name: 'lookup_opening', arguments: { moves: 'e4 c6' } })) as any
     expect(opening.structuredContent.name).toBe('Caro-Kann Defense')
-    const svg = (await client.callTool({ name: 'board_svg', arguments: { fen: '8/8/8/8/8/8/8/K6k' } })) as any
+    const svg = (await client.callTool({ name: 'draw_board', arguments: { fen: '8/8/8/8/8/8/8/K6k' } })) as any
     expect(svg.content[0].text).toMatch(/^<svg/)
+  })
+
+  it('reviews a game over stdio', async () => {
+    const r = (await client.callTool({ name: 'review_game', arguments: { pgn: '1. f3 e5 2. g4 Qh4# 0-1' } })) as any
+    expect(r.structuredContent.biggest_mistake).toBe('2. g4')
   })
 
   it('keeps engine output out of the protocol stream and stderr', () => {

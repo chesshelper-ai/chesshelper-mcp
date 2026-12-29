@@ -1,5 +1,6 @@
 /**
- * The ChessHelper MCP server: five read-only chess tools that run locally.
+ * The ChessHelper MCP server: read-only chess tools that run locally, with
+ * prompts and the opening names as resources.
  */
 import { readFileSync } from 'node:fs'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
@@ -19,50 +20,14 @@ import {
   MAX_MULTIPV,
 } from './engine/analyze.js'
 import { lookupFen, lookupMoves, OPENINGS_SOURCE } from './openings/openings.js'
+import { registerPrompts } from './prompts.js'
+import { registerResources } from './resources.js'
+import { registerGameTools } from './tools/games.js'
+import { evaluationSchema, fail, FAIR_PLAY, fenInput, ok, READ_ONLY, side } from './tools/shared.js'
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
 
 export const WEB_CALCULATOR_URL = 'https://chesshelper.ai/tools/chess-move-calculator'
-
-const FAIR_PLAY =
-  'For analysis and study: using engine help in games against other people breaks Chess.com and Lichess rules.'
-
-const READ_ONLY = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as const
-
-const fenInput = z
-  .string()
-  .max(200)
-  .describe(
-    'Position in FEN, e.g. "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1". ' +
-      'The halfmove and fullmove counters may be left out.'
-  )
-
-const side = z.enum(['white', 'black'])
-
-const evaluationSchema = z.object({
-  cp: z.number().int().optional().describe("Centipawns from White's point of view; positive favors White."),
-  mate: z
-    .number()
-    .int()
-    .optional()
-    .describe('Moves to mate: positive = White mates, negative = Black mates, 0 = already checkmate.'),
-  text: z.string().describe('"+0.31", "-1.20", "#3" (White mates in 3), "#-2" (Black mates in 2).'),
-  white_win_chance: z.number().describe("White's winning chances in percent (Lichess formula)."),
-})
-
-type ToolResult = {
-  content: Array<{ type: 'text'; text: string }>
-  structuredContent?: Record<string, unknown>
-  isError?: boolean
-}
-
-function ok(text: string, structured: object): ToolResult {
-  return { content: [{ type: 'text', text }], structuredContent: structured as Record<string, unknown> }
-}
-
-function fail(code: string, message: string): ToolResult {
-  return { content: [{ type: 'text', text: `Error [${code}]: ${message}` }], isError: true }
-}
 
 export function createServer(): McpServer {
   const server = new McpServer(
@@ -75,9 +40,11 @@ export function createServer(): McpServer {
     {
       instructions:
         'Chess tools that run locally with no network access: Stockfish 19 analysis (analyze_position), ' +
-        'FEN validation (validate_fen), legal moves (legal_moves), opening names from the lichess ' +
-        'chess-openings dataset (opening_lookup) and SVG board diagrams (board_svg). Positions are FEN ' +
-        "strings; evaluations are from White's point of view. " +
+        'review of a finished game (review_game), playing moves to get the resulting position (play_moves), ' +
+        'legal moves (list_legal_moves), FEN validation (validate_fen), opening names from the lichess ' +
+        'chess-openings dataset (lookup_opening) and SVG board diagrams (draw_board). Positions are FEN ' +
+        'strings: use play_moves to get them from moves rather than working them out yourself. ' +
+        "Evaluations are from White's point of view. " +
         FAIR_PLAY,
     }
   )
@@ -212,7 +179,7 @@ export function createServer(): McpServer {
   )
 
   server.registerTool(
-    'legal_moves',
+    'list_legal_moves',
     {
       title: 'List legal moves',
       description:
@@ -267,7 +234,7 @@ export function createServer(): McpServer {
   )
 
   server.registerTool(
-    'opening_lookup',
+    'lookup_opening',
     {
       title: 'Name the chess opening',
       description:
@@ -281,7 +248,7 @@ export function createServer(): McpServer {
           .string()
           .max(4000)
           .optional()
-          .describe('Moves from the starting position in SAN or UCI, e.g. "1. e4 c5 2. Nf3 d6" or "e2e4 c7c5".'),
+          .describe('Moves from the starting position in SAN or UCI, e.g. "1. e4 c5 2. Nf3 d6" or "e2e4 c7c5", or a PGN.'),
       },
       outputSchema: {
         found: z.boolean(),
@@ -334,7 +301,7 @@ export function createServer(): McpServer {
   )
 
   server.registerTool(
-    'board_svg',
+    'draw_board',
     {
       title: 'Draw a chess board as SVG',
       description:
@@ -384,5 +351,8 @@ export function createServer(): McpServer {
     }
   )
 
+  registerGameTools(server)
+  registerPrompts(server)
+  registerResources(server)
   return server
 }

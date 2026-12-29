@@ -14,7 +14,7 @@ function render(opts: { orientation?: 'white' | 'black'; arrows?: Arrow[]; size?
   return assembleSvgDocument(placementToPieces(START_PLACEMENT), opts.arrows ?? [], config, 'test')
 }
 
-describe('board_svg rendering', () => {
+describe('draw_board rendering', () => {
   it('places the 32 starting pieces', () => {
     const pieces = placementToPieces(START_PLACEMENT)
     expect(pieces).toHaveLength(32)
