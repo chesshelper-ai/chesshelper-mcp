@@ -1,0 +1,66 @@
+{
+  "name": "chesshelper-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for chess: Stockfish 19 analysis that runs locally, FEN validation, legal moves, opening names and SVG board diagrams.",
+  "mcpName": "io.github.chesshelper-ai/chesshelper-mcp",
+  "type": "module",
+  "bin": {
+    "chesshelper-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist/",
+    "engine/",
+    "data/openings.tsv",
+    "data/CHESS-OPENINGS-LICENSE.txt",
+    "data/README.md",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "pretest": "npm run build",
+    "test": "vitest run",
+    "build:openings": "npm run build && node scripts/build-openings.mjs",
+    "vendor:stockfish": "scripts/vendor-stockfish.sh",
+    "inspector": "npx -y @modelcontextprotocol/inspector node dist/index.js",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run typecheck && npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "mcp-server",
+    "chess",
+    "stockfish",
+    "chess-engine",
+    "fen",
+    "pgn",
+    "openings",
+    "eco",
+    "claude",
+    "cursor"
+  ],
+  "homepage": "https://chesshelper.ai/tools/chess-move-calculator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chesshelper-ai/chesshelper-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/chesshelper-ai/chesshelper-mcp/issues"
+  },
+  "author": "ChessHelper.ai (RankRolo Limited)",
+  "license": "GPL-3.0-or-later",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "chess.js": "^1.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.43",
+    "typescript": "~5.9.0",
+    "vitest": "^3.2.7"
+  }
+}

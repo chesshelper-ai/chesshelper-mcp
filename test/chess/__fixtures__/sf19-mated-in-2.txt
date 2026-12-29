@@ -1,0 +1,5 @@
+info depth 9 seldepth 5 multipv 1 score mate -2 nodes 323 nps 35888 hashfull 0 time 9 pv a1a2 h1d1 a2a3 d1a1
+info depth 10 seldepth 5 multipv 1 score mate -2 nodes 365 nps 40555 hashfull 0 time 9 pv a1a2 h1d1 a2a3 d1a1
+info depth 11 seldepth 5 multipv 1 score mate -2 nodes 406 nps 45111 hashfull 0 time 9 pv a1a2 h1d1 a2a3 d1a1
+info depth 12 seldepth 5 multipv 1 score mate -2 nodes 447 nps 49666 hashfull 0 time 9 pv a1a2 h1d1 a2a3 d1a1
+bestmove a1a2 ponder h1d1

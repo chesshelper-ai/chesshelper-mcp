@@ -1,0 +1,15 @@
+Stockfish 19 Lite WASM by the Stockfish developers (see AUTHORS file)
+id name Stockfish 19 Lite WASM
+id author the Stockfish developers (see AUTHORS file)
+
+uciok
+readyok
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 0 score mate 0
+bestmove (none)
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 0 score mate 0
+bestmove (none)
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 0 score cp 0
+bestmove (none)

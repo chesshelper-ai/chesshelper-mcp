@@ -1,0 +1,51 @@
+Stockfish 19 Lite WASM by the Stockfish developers (see AUTHORS file)
+id name Stockfish 19 Lite WASM
+id author the Stockfish developers (see AUTHORS file)
+
+option name Threads type spin default 1 min 1 max 1
+option name Hash type spin default 16 min 1 max 33554432
+option name Clear Hash type button
+option name Ponder type check default false
+option name MultiPV type spin default 1 min 1 max 256
+option name Skill Level type spin default 20 min 0 max 20
+option name Move Overhead type spin default 10 min 0 max 5000
+option name nodestime type spin default 0 min 0 max 10000
+option name UCI_Chess960 type check default false
+option name UCI_LimitStrength type check default false
+option name UCI_Elo type spin default 1320 min 1320 max 3190
+option name UCI_ShowWDL type check default false
+option name EvalFile type string default nn-61e7af4bb97d.nnue
+uciok
+readyok
+info string Network replica 1: Local memory. Shared memory not supported by the OS. Local allocation fallback.
+info depth 1 seldepth 2 multipv 1 score mate 1 nodes 82 nps 10250 hashfull 0 time 8 pv d1d8
+info depth 1 seldepth 3 multipv 2 score cp 751 nodes 82 nps 9111 hashfull 0 time 9 pv g2g3 g7g5
+info depth 1 seldepth 3 multipv 3 score cp 737 nodes 82 nps 9111 hashfull 0 time 9 pv f2f3 g7g5
+info depth 2 seldepth 2 multipv 1 score mate 1 nodes 187 nps 18700 hashfull 0 time 10 pv d1d8
+info depth 2 seldepth 5 multipv 2 score cp 767 nodes 187 nps 18700 hashfull 0 time 10 pv g1f1 h7h5
+info depth 2 seldepth 3 multipv 3 score cp 751 nodes 187 nps 18700 hashfull 0 time 10 pv g2g3 g7g5
+info depth 3 seldepth 2 multipv 1 score mate 1 nodes 721 nps 60083 hashfull 0 time 12 pv d1d8
+info depth 3 seldepth 6 multipv 2 score cp 670 nodes 721 nps 60083 hashfull 0 time 12 pv d1e1 f7f6 h2h3
+info depth 3 seldepth 5 multipv 3 score cp 668 nodes 721 nps 60083 hashfull 0 time 12 pv d1b1 f7f6 b1b8 g8f7
+info depth 4 seldepth 2 multipv 1 score mate 1 nodes 1018 nps 78307 hashfull 0 time 13 pv d1d8
+info depth 4 seldepth 7 multipv 2 score cp 686 nodes 1018 nps 78307 hashfull 0 time 13 pv d1a1 f7f5 a1e1 h7h5
+info depth 4 seldepth 6 multipv 3 score cp 668 nodes 1018 nps 78307 hashfull 0 time 13 pv d1b1
+info depth 5 seldepth 2 multipv 1 score mate 1 nodes 1188 nps 91384 hashfull 0 time 13 pv d1d8
+info depth 5 seldepth 7 multipv 2 score cp 702 nodes 1188 nps 91384 hashfull 0 time 13 pv d1b1 f7f6 b1e1
+info depth 5 seldepth 6 multipv 3 score cp 657 nodes 1188 nps 91384 hashfull 0 time 13 pv g2g3
+info depth 6 seldepth 2 multipv 1 score mate 1 nodes 1575 nps 112500 hashfull 0 time 14 pv d1d8
+info depth 6 seldepth 7 multipv 2 score cp 668 nodes 1575 nps 112500 hashfull 0 time 14 pv d1b1 f7f6 b1b8 g8f7
+info depth 6 seldepth 8 multipv 3 score cp 657 nodes 1575 nps 112500 hashfull 0 time 14 pv d1a1 f7f5 a1e1 h7h5
+info depth 7 seldepth 2 multipv 1 score mate 1 nodes 2329 nps 155266 hashfull 0 time 15 pv d1d8
+info depth 7 seldepth 10 multipv 2 score cp 631 nodes 2329 nps 155266 hashfull 0 time 15 pv d1b1 f7f5 b1b8 g8f7
+info depth 7 seldepth 11 multipv 3 score cp 597 nodes 2329 nps 155266 hashfull 0 time 15 pv g1h1 h7h6 d1d8 g8h7
+info depth 8 seldepth 2 multipv 1 score mate 1 nodes 2952 nps 173647 hashfull 0 time 17 pv d1d8
+info depth 8 seldepth 9 multipv 2 score cp 621 nodes 2952 nps 173647 hashfull 0 time 17 pv d1b1 f7f5 b1d1 h7h5 d1d8 g8f7
+info depth 8 seldepth 7 multipv 3 score cp 610 nodes 2952 nps 173647 hashfull 0 time 17 pv g1h1 h7h6 d1g1 h6h5 g1d1
+info depth 9 seldepth 2 multipv 1 score mate 1 nodes 4047 nps 213000 hashfull 0 time 19 pv d1d8
+info depth 9 seldepth 14 multipv 2 score cp 661 nodes 4047 nps 213000 hashfull 0 time 19 pv d1b1 f7f5 g1f1 f5f4 b1b5 h7h6 b5b1 g7g5
+info depth 9 seldepth 12 multipv 3 score cp 634 nodes 4047 nps 213000 hashfull 0 time 19 pv h2h3 h7h6 g1f1 f7f6 f2f3
+info depth 10 seldepth 2 multipv 1 score mate 1 nodes 7499 nps 299960 hashfull 2 time 25 pv d1d8
+info depth 10 seldepth 15 multipv 2 score cp 618 nodes 7499 nps 299960 hashfull 2 time 25 pv g1h1 f7f5 f2f3 h7h6
+info depth 10 seldepth 11 multipv 3 score cp 600 nodes 7499 nps 299960 hashfull 2 time 25 pv d1a1 h7h6 a1d1 f7f5 g1f1
+bestmove d1d8

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.tgz
+.DS_Store
+
+# Owner-only publishing checklist (kept local, like DEPLOYMENT.md in the web app)
+PUBLISHING.md

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.chesshelper-ai/chesshelper-mcp",
+  "title": "ChessHelper",
+  "description": "Local Stockfish 19 chess analysis: best move, eval, FEN check, legal moves, openings, board SVG.",
+  "repository": {
+    "url": "https://github.com/chesshelper-ai/chesshelper-mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://chesshelper.ai/tools/chess-move-calculator",
+  "icons": [
+    {
+      "src": "https://chesshelper.ai/android-chrome-512x512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    }
+  ],
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "chesshelper-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "npx",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "STOCKFISH_PATH",
+          "description": "Optional path to a native Stockfish binary. If unset, the bundled Stockfish 19 WASM engine is used.",
+          "format": "filepath",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "STOCKFISH_THREADS",
+          "description": "Optional search threads for a native engine (default 1).",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "STOCKFISH_HASH_MB",
+          "description": "Optional hash table size in MB (default 64).",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false
+        },
+        {
+          "name": "STOCKFISH_MAX_TIME_MS",
+          "description": "Optional wall-clock cap for one search in ms (default 30000).",
+          "format": "number",
+          "isRequired": false,
+          "isSecret": false
+        }
+      ]
+    }
+  ]
+}
